@@ -1013,15 +1013,6 @@ function useRoute(): Route {
    KOMPONEN KECIL
    ===================================================================== */
 
-function Leaf({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path d="M8 40C8 20 20 8 40 8c0 20-12 32-32 32Z" fill="currentColor" />
-      <path d="M8 40 30 18" stroke="#fbf4e4" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-    </svg>
-  );
-}
-
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false">
@@ -1087,11 +1078,10 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
     <header className="topbar">
       <div className="wrap topbar-inner">
         <a className="brand" href="#atas" aria-label="Domain Gratis idincoeg.my.id, ke beranda">
-          <span className="brand-mark">
-            <Leaf className="brand-leaf" />
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           <span className="brand-text">
             domain<b>gratis</b>
+            <span className="brand-root">.{ROOT_DOMAIN}</span>
           </span>
         </a>
 
@@ -1113,7 +1103,7 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
                   Admin
                 </a>
               )}
-              <button type="button" className="btn btn-amber btn-small" onClick={onLogout}>
+              <button type="button" className="btn btn-primary btn-small" onClick={onLogout}>
                 Keluar
               </button>
             </>
@@ -1122,7 +1112,7 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
               <a className="btn btn-ghost btn-small" href="#/login">
                 Login
               </a>
-              <a className="btn btn-amber btn-small" href="#/register">
+              <a className="btn btn-primary btn-small" href="#/register">
                 Register
               </a>
             </>
@@ -1131,7 +1121,7 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
 
         <div className="mobile-actions">
           {!user && (
-            <a className="btn btn-amber btn-small" href="#/login">
+            <a className="btn btn-primary btn-small" href="#/login">
               Login
             </a>
           )}
@@ -1175,7 +1165,7 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
                     Admin
                   </a>
                 )}
-                <button type="button" className="btn btn-amber btn-small" onClick={onLogout}>
+                <button type="button" className="btn btn-primary btn-small" onClick={onLogout}>
                   Keluar
                 </button>
               </>
@@ -1184,7 +1174,7 @@ function Header({ user, onLogout }: { user: AppUser | null; onLogout: () => void
                 <a className="btn btn-ghost btn-small" href="#/login">
                   Login
                 </a>
-                <a className="btn btn-amber btn-small" href="#/register">
+                <a className="btn btn-primary btn-small" href="#/register">
                   Register
                 </a>
               </>
@@ -1439,67 +1429,153 @@ function HomePage({
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <span className="badge">
-              <span className="badge-dot" aria-hidden="true" />
-              GRATIS · TANPA KARTU KREDIT
-            </span>
-            <h1 id="hero-title">
-              Domain gratis <span className="hl">.my.id</span> buat web kamu
-            </h1>
+            <h1 id="hero-title">Alamat web gratis, langsung jadi.</h1>
             <p className="lead">
-              Dapatkan <strong>subdomain gratis</strong> yang rapi untuk usaha, portofolio, atau
-              komunitasmu, seperti <strong>namaanda.{ROOT_DOMAIN}</strong>. Cocok untuk web di Vercel,
-              Netlify, dan GitHub Pages. Tanpa biaya, tanpa ribet.
+              Ketik nama yang kamu mau, cek ketersediaannya, lalu generate. Kamu langsung dapat
+              alamat <strong>namaanda.{ROOT_DOMAIN}</strong> beserta konfigurasinya untuk
+              disambungkan ke web di Vercel, Netlify, atau GitHub Pages. Tanpa biaya, tanpa
+              kartu kredit, tanpa menunggu admin.
             </p>
-
-            <div className="honest" role="note">
-              <span className="honest-icon" aria-hidden="true">
-                !
-              </span>
-              <p>
-                <strong>Biar jelas dari awal:</strong> yang gratis adalah <em>subdomain</em> di bawah{" "}
-                <b>{ROOT_DOMAIN}</b>, contohnya <b>namaanda.{ROOT_DOMAIN}</b>. Ini <u>bukan</u> domain
-                .my.id milik kamu sendiri.
-              </p>
-            </div>
-
-            <div className="hero-actions">
-              <a href="#cek" className="btn btn-green">
-                Cek nama sekarang
-              </a>
-              <a href="#cara" className="btn btn-ghost">
-                Lihat cara kerjanya
-              </a>
-            </div>
+            <p className="honest" role="note">
+              Yang gratis adalah <em>subdomain</em> di bawah {ROOT_DOMAIN} — bukan domain .my.id
+              atas namamu sendiri. Masa aktif 1 tahun, perpanjang gratis, maksimal 2 subdomain
+              per akun Gmail dan per perangkat.
+            </p>
           </div>
 
-          <div className="hero-art" aria-hidden="true">
-            <div className="browser">
-              <div className="browser-bar">
-                <i />
-                <i />
-                <i />
-                <div className="browser-url">
-                  <span className="lock">●</span>
-                  <span className="typing">namaanda</span>
-                  <span className="url-rest">.{ROOT_DOMAIN}</span>
+                    <div className="checker-wrap" id="cek">
+            <h2 id="cek-title" className="checker-title">Cek nama subdomain</h2>
+        <form className="checker" onSubmit={onCheckSubmit} noValidate>
+          <label htmlFor="check-name" className="sr-only">
+            Nama subdomain
+          </label>
+          <div
+            className={`domain-input${
+              check.kind === "invalid" ||
+              check.kind === "reserved" ||
+              check.kind === "taken" ||
+              check.kind === "error"
+                ? " is-bad"
+                : check.kind === "available"
+                  ? " is-good"
+                  : ""
+            }`}
+          >
+            <input
+              id="check-name"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={30}
+              placeholder="namaanda"
+              value={checkInput}
+              onChange={onCheckChange}
+              onKeyDown={onCheckKey}
+              aria-describedby="check-result"
+              aria-invalid={check.kind === "invalid" || check.kind === "reserved"}
+            />
+            <span className="suffix">.{ROOT_DOMAIN}</span>
+          </div>
+          <button type="submit" className="btn btn-primary btn-block" disabled={check.kind === "loading"}>
+            {check.kind === "loading" ? (
+              <>
+                <span className="spinner" aria-hidden="true" /> Mengecek…
+              </>
+            ) : (
+              "Cek nama"
+            )}
+          </button>
+
+          <div id="check-result" className="result-slot" aria-live="polite">
+            {check.kind === "invalid" && (
+              <div className="result result-bad" key={`i-${check.message}`}>
+                <span className="result-icon" aria-hidden="true">
+                  ✕
+                </span>
+                <div>
+                  <strong>Nama belum valid</strong>
+                  <p>{check.message}</p>
                 </div>
               </div>
-              <div className="browser-body">
-                <div className="mock-title" />
-                <div className="mock-line w80" />
-                <div className="mock-line w60" />
-                <div className="mock-tiles">
-                  <span />
-                  <span />
-                  <span />
+            )}
+            {check.kind === "reserved" && (
+              <div className="result result-bad" key={`r-${check.name}`}>
+                <span className="result-icon" aria-hidden="true">
+                  ✕
+                </span>
+                <div>
+                  <strong>“{check.name}” tidak bisa dipakai</strong>
+                  <p>
+                    Nama ini dilindungi demi keamanan (rawan dipakai untuk menyamar). Coba nama lain,
+                    misalnya nama usaha atau nama kamu.
+                  </p>
                 </div>
               </div>
-            </div>
-            <div className="sticker sticker-1">1 tahun aktif</div>
-            <div className="sticker sticker-2">Perpanjang gratis</div>
-            <Leaf className="deco deco-1" />
-            <Leaf className="deco deco-2" />
+            )}
+            {check.kind === "loading" && (
+              <div className="result result-wait" key="loading">
+                <span className="spinner spinner-dark" aria-hidden="true" />
+                <div>
+                  <strong>Memeriksa {check.name}…</strong>
+                  <p>
+                    Bertanya ke DNS untuk {check.name}.{ROOT_DOMAIN}
+                  </p>
+                </div>
+              </div>
+            )}
+            {check.kind === "available" && (
+              <div className="result result-good" key={`a-${check.name}`}>
+                <span className="result-icon" aria-hidden="true">
+                  ✓
+                </span>
+                <div>
+                  <strong>Kabar baik, nama ini tersedia!</strong>
+                  <p className="big-domain">
+                    {check.name}.{ROOT_DOMAIN}
+                  </p>
+                  <p>Nama sudah kami isikan ke form generate di bawah.</p>
+                  <button type="button" className="btn btn-primary btn-small" onClick={goToForm}>
+                    {user ? "Lanjut generate nama ini" : "Lanjut ke form generate"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {check.kind === "taken" && (
+              <div className="result result-bad" key={`t-${check.name}`}>
+                <span className="result-icon" aria-hidden="true">
+                  ✕
+                </span>
+                <div>
+                  <strong>Maaf, nama ini sudah dipakai</strong>
+                  <p>
+                    <b>
+                      {check.name}.{ROOT_DOMAIN}
+                    </b>{" "}
+                    sudah punya catatan DNS. Coba variasi lain, misalnya tambahkan nama kota atau jenis
+                    usahamu.
+                  </p>
+                </div>
+              </div>
+            )}
+            {check.kind === "error" && (
+              <div className="result result-warn" key="err">
+                <span className="result-icon" aria-hidden="true">
+                  !
+                </span>
+                <div>
+                  <strong>Belum bisa memastikan</strong>
+                  <p>{check.message}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </form>
+            <p className="tiny">
+              Dicek langsung ke DNS. Nama baru pasti milikmu setelah generate berhasil.
+            </p>
           </div>
         </div>
 
@@ -1525,163 +1601,16 @@ function HomePage({
         </div>
       </section>
 
-      {/* ---------- Cek nama ---------- */}
-      <section className="section" id="cek" aria-labelledby="cek-title">
-        <div className="wrap narrow">
-          <div className="section-head">
-            <span className="eyebrow">Langkah pertama</span>
-            <h2 id="cek-title">Cek nama subdomain gratis yang kamu mau</h2>
-            <p>
-              Nama dicek langsung ke DNS, jadi hasilnya nyata. Pakai 3–30 karakter: huruf kecil,
-              angka, dan tanda hubung di tengah.
-            </p>
-          </div>
-
-          <form className="card checker" onSubmit={onCheckSubmit} noValidate>
-            <label htmlFor="check-name" className="sr-only">
-              Nama subdomain
-            </label>
-            <div
-              className={`domain-input${
-                check.kind === "invalid" ||
-                check.kind === "reserved" ||
-                check.kind === "taken" ||
-                check.kind === "error"
-                  ? " is-bad"
-                  : check.kind === "available"
-                    ? " is-good"
-                    : ""
-              }`}
-            >
-              <input
-                id="check-name"
-                type="text"
-                inputMode="url"
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                maxLength={30}
-                placeholder="namaanda"
-                value={checkInput}
-                onChange={onCheckChange}
-                onKeyDown={onCheckKey}
-                aria-describedby="check-result"
-                aria-invalid={check.kind === "invalid" || check.kind === "reserved"}
-              />
-              <span className="suffix">.{ROOT_DOMAIN}</span>
-            </div>
-            <button type="submit" className="btn btn-green btn-block" disabled={check.kind === "loading"}>
-              {check.kind === "loading" ? (
-                <>
-                  <span className="spinner" aria-hidden="true" /> Mengecek…
-                </>
-              ) : (
-                "Cek nama"
-              )}
-            </button>
-
-            <div id="check-result" className="result-slot" aria-live="polite">
-              {check.kind === "invalid" && (
-                <div className="result result-bad" key={`i-${check.message}`}>
-                  <span className="result-icon" aria-hidden="true">
-                    ✕
-                  </span>
-                  <div>
-                    <strong>Nama belum valid</strong>
-                    <p>{check.message}</p>
-                  </div>
-                </div>
-              )}
-              {check.kind === "reserved" && (
-                <div className="result result-bad" key={`r-${check.name}`}>
-                  <span className="result-icon" aria-hidden="true">
-                    ✕
-                  </span>
-                  <div>
-                    <strong>“{check.name}” tidak bisa dipakai</strong>
-                    <p>
-                      Nama ini dilindungi demi keamanan (rawan dipakai untuk menyamar). Coba nama lain,
-                      misalnya nama usaha atau nama kamu.
-                    </p>
-                  </div>
-                </div>
-              )}
-              {check.kind === "loading" && (
-                <div className="result result-wait" key="loading">
-                  <span className="spinner spinner-dark" aria-hidden="true" />
-                  <div>
-                    <strong>Memeriksa {check.name}…</strong>
-                    <p>
-                      Bertanya ke DNS untuk {check.name}.{ROOT_DOMAIN}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {check.kind === "available" && (
-                <div className="result result-good" key={`a-${check.name}`}>
-                  <span className="result-icon" aria-hidden="true">
-                    ✓
-                  </span>
-                  <div>
-                    <strong>Kabar baik, nama ini tersedia!</strong>
-                    <p className="big-domain">
-                      {check.name}.{ROOT_DOMAIN}
-                    </p>
-                    <p>Nama sudah kami isikan ke form generate di bawah.</p>
-                    <button type="button" className="btn btn-amber btn-small" onClick={goToForm}>
-                      {user ? "Lanjut generate nama ini →" : "Lanjut ke form generate →"}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {check.kind === "taken" && (
-                <div className="result result-bad" key={`t-${check.name}`}>
-                  <span className="result-icon" aria-hidden="true">
-                    ✕
-                  </span>
-                  <div>
-                    <strong>Maaf, nama ini sudah dipakai</strong>
-                    <p>
-                      <b>
-                        {check.name}.{ROOT_DOMAIN}
-                      </b>{" "}
-                      sudah punya catatan DNS. Coba variasi lain, misalnya tambahkan nama kota atau jenis
-                      usahamu.
-                    </p>
-                  </div>
-                </div>
-              )}
-              {check.kind === "error" && (
-                <div className="result result-warn" key="err">
-                  <span className="result-icon" aria-hidden="true">
-                    !
-                  </span>
-                  <div>
-                    <strong>Belum bisa memastikan</strong>
-                    <p>{check.message}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </form>
-
-          <p className="tiny center">
-            Hasil “tersedia” berarti belum ada catatan DNS. Nama baru pasti milikmu setelah generate berhasil.
-          </p>
-        </div>
-      </section>
 
       {/* ---------- Cara kerja ---------- */}
       <section className="section section-tint" id="cara" aria-labelledby="cara-title">
         <div className="wrap">
-          <div className="section-head center">
-            <span className="eyebrow">Cara kerja</span>
+          <div className="section-head">
             <h2 id="cara-title">Cara dapat domain gratis dalam tiga langkah</h2>
           </div>
           <ol className="steps">
             {STEPS.map((s, i) => (
-              <li className="card step" key={s.title}>
+              <li className="step" key={s.title}>
                 <span className="step-num">{i + 1}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
@@ -1709,8 +1638,7 @@ function HomePage({
       {/* ---------- Untuk siapa (teks kaya kata kunci) ---------- */}
       <section className="section" aria-labelledby="untuk-title">
         <div className="wrap">
-          <div className="section-head center">
-            <span className="eyebrow">Kenapa layanan ini</span>
+          <div className="section-head">
             <h2 id="untuk-title">Domain my.id gratis untuk web Vercel, Netlify, dan GitHub Pages</h2>
             <p>
               Banyak UMKM, pelajar, dan komunitas butuh alamat web yang mudah diingat tanpa biaya
@@ -1719,21 +1647,21 @@ function HomePage({
             </p>
           </div>
           <div className="why">
-            <article className="card why-card">
+            <article className="why-card">
               <h3>UMKM dan toko online</h3>
               <p>
                 Ganti alamat panjang seperti <code>tokoku.vercel.app</code> dengan{" "}
                 <code>tokoku.{ROOT_DOMAIN}</code> agar pelanggan lebih percaya dan mudah mengingatnya.
               </p>
             </article>
-            <article className="card why-card">
+            <article className="why-card">
               <h3>Portofolio dan pelajar</h3>
               <p>
                 Pakai domain gratis untuk Vercel atau GitHub Pages sebagai portofolio, CV online, dan
                 proyek belajar tanpa harus membeli domain.
               </p>
             </article>
-            <article className="card why-card">
+            <article className="why-card">
               <h3>Komunitas dan organisasi</h3>
               <p>
                 Satu alamat web resmi untuk komunitas, sekolah, atau kegiatan sosial, dengan
@@ -1744,11 +1672,38 @@ function HomePage({
         </div>
       </section>
 
+      {/* ---------- Contoh hidup ---------- */}
+      <section className="section section-tint" aria-labelledby="contoh-title">
+        <div className="wrap narrow">
+          <div className="section-head">
+            <h2 id="contoh-title">Contoh subdomain yang sudah jalan</h2>
+          </div>
+          <ul className="live-list">
+            {LIVE_EXAMPLES.map((host) => (
+              <li key={host}>
+                <a
+                  className="live"
+                  href={`https://${host}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Buka ${host} di tab baru`}
+                >
+                  <span className="live-dot" aria-hidden="true" />
+                  <span className="live-host">{host}</span>
+                  <span className="live-go" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ---------- Form generate ---------- */}
       <section className="section section-tint" id="klaim" aria-labelledby="klaim-title">
         <div className="wrap narrow">
           <div className="section-head">
-            <span className="eyebrow">Langkah kedua</span>
             <h2 id="klaim-title">Generate subdomain gratis</h2>
             <p>
               Isi data di bawah, lalu tekan Generate domain: subdomain kamu langsung dibuat dan
@@ -1762,9 +1717,6 @@ function HomePage({
           <form className="card claim" onSubmit={onSend} noValidate>
             {!user && (
               <div className="lock-banner" role="note">
-                <span className="lock-icon" aria-hidden="true">
-                  🔒
-                </span>
                 <div>
                   <strong>Masuk dengan Gmail dulu untuk generate domain.</strong>
                   <p>
@@ -1772,7 +1724,7 @@ function HomePage({
                     terverifikasi dan membantu kami membaca berapa akun yang mencoba layanan ini.
                   </p>
                   <div className="lock-actions">
-                    <a className="btn btn-green btn-small" href="#/login" onClick={() => saveDraft({ checkInput, form })}>
+                    <a className="btn btn-primary btn-small" href="#/login" onClick={() => saveDraft({ checkInput, form })}>
                       Login
                     </a>
                     <a className="btn btn-ghost btn-small" href="#/register" onClick={() => saveDraft({ checkInput, form })}>
@@ -1910,7 +1862,7 @@ function HomePage({
             </div>
 
             <div className="claim-actions">
-              <button type="submit" className="btn btn-green" disabled={busy || quotaFull}>
+              <button type="submit" className="btn btn-primary" disabled={busy || quotaFull}>
                 {busy ? (
                   <>
                     <span className="spinner" aria-hidden="true" /> Memproses…
@@ -1950,11 +1902,7 @@ function HomePage({
 
           {generated && (
             <article className="card result-panel" id="hasil-generate" aria-live="polite">
-              <span className="badge">
-                <span className="badge-dot" aria-hidden="true" />
-                BERHASIL
-              </span>
-              <h3>Domain kamu jadi! 🎉</h3>
+<h3>Domain kamu jadi.</h3>
               <p className="result-url">
                 https://{generated.subdomain}.{ROOT_DOMAIN}
               </p>
@@ -1969,7 +1917,7 @@ function HomePage({
                   {copiedWhat === "alamat" ? "Alamat tersalin ✓" : "Salin alamat"}
                 </button>
                 <a
-                  className="btn btn-green btn-small"
+                  className="btn btn-primary btn-small"
                   href={`https://${generated.subdomain}.${ROOT_DOMAIN}`}
                   target="_blank"
                   rel="noreferrer"
@@ -2074,8 +2022,7 @@ function HomePage({
       {/* ---------- Aturan ---------- */}
       <section className="section" id="aturan" aria-labelledby="aturan-title">
         <div className="wrap">
-          <div className="section-head center">
-            <span className="eyebrow">Aturan main</span>
+          <div className="section-head">
             <h2 id="aturan-title">Aturan: apa yang boleh dan dilarang</h2>
             <p>Singkat saja, supaya semua pengunjung dan pemilik web tetap aman.</p>
           </div>
@@ -2110,47 +2057,18 @@ function HomePage({
         </div>
       </section>
 
-      {/* ---------- Contoh hidup ---------- */}
-      <section className="section section-tint" aria-labelledby="contoh-title">
-        <div className="wrap narrow">
-          <div className="section-head center">
-            <span className="eyebrow">Sudah hidup</span>
-            <h2 id="contoh-title">Contoh subdomain yang sudah jalan</h2>
-          </div>
-          <ul className="live-list">
-            {LIVE_EXAMPLES.map((host) => (
-              <li key={host}>
-                <a
-                  className="card live"
-                  href={`https://${host}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Buka ${host} di tab baru`}
-                >
-                  <span className="live-dot" aria-hidden="true" />
-                  <span className="live-host">{host}</span>
-                  <span className="live-go" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
 
       {/* ---------- Tentang ---------- */}
-      <section className="section" id="tentang" aria-labelledby="tentang-title">
+      <section className="section section-navy" id="tentang" aria-labelledby="tentang-title">
         <div className="wrap narrow">
           <div className="section-head">
-            <span className="eyebrow">Tentang</span>
             <h2 id="tentang-title">Tentang layanan dan pengelolanya</h2>
             <p>
               Domain Gratis adalah layanan subdomain gratis yang dikelola langsung oleh pemilik domain
               induk, dengan generate otomatis yang dijaga kuota akun dan perangkat.
             </p>
           </div>
-          <article className="card about">
+          <article className="about">
             <img
               className="about-avatar about-photo"
               src="/idin-iskandar.jpg"
@@ -2185,21 +2103,20 @@ function HomePage({
       {/* ---------- Legal teaser ---------- */}
       <section className="section section-tint" aria-labelledby="legal-title">
         <div className="wrap narrow">
-          <div className="section-head center">
-            <span className="eyebrow">Transparansi</span>
+          <div className="section-head">
             <h2 id="legal-title">Syarat, ketentuan, dan privasi</h2>
             <p>Baca ketentuan lengkapnya sebelum generate subdomain.</p>
           </div>
           <div className="legal-links">
-            <a className="card legal-card" href="#/syarat">
+            <a className="legal-card" href="#/syarat">
               <h3>Syarat &amp; Ketentuan</h3>
               <p>Masa aktif, kuota 2 subdomain per akun dan perangkat, larangan, dan hak admin mencabut.</p>
-              <span className="legal-go">Baca selengkapnya →</span>
+              <span className="legal-go">Baca selengkapnya</span>
             </a>
-            <a className="card legal-card" href="#/privasi">
+            <a className="legal-card" href="#/privasi">
               <h3>Kebijakan Privasi</h3>
               <p>Data apa yang kami kumpulkan, untuk apa, dan cara meminta penghapusan data.</p>
-              <span className="legal-go">Baca selengkapnya →</span>
+              <span className="legal-go">Baca selengkapnya</span>
             </a>
           </div>
         </div>
@@ -2208,13 +2125,12 @@ function HomePage({
       {/* ---------- FAQ ---------- */}
       <section className="section" id="faq" aria-labelledby="faq-title">
         <div className="wrap narrow">
-          <div className="section-head center">
-            <span className="eyebrow">Pertanyaan umum</span>
+          <div className="section-head">
             <h2 id="faq-title">Pertanyaan seputar domain gratis .my.id</h2>
           </div>
           <div className="faq">
             {FAQS.map((f, i) => (
-              <details className="card faq-item" key={f.q} open={i === 0}>
+              <details className="faq-item" key={f.q} open={i === 0}>
                 <summary>
                   <span>{f.q}</span>
                   <span className="plus" aria-hidden="true" />
@@ -2332,7 +2248,7 @@ function AuthPage({
               Masuk sebagai <b>{user.email}</b>.
             </p>
             <div className="claim-actions">
-              <a className="btn btn-green" href="#/dashboard">
+              <a className="btn btn-primary" href="#/dashboard">
                 Buka dashboard
               </a>
               <a className="btn btn-ghost" href="#atas">
@@ -2356,7 +2272,6 @@ function AuthPage({
 
         <div className="auth-grid">
           <aside className="auth-aside" aria-labelledby="aside-title">
-            <span className="eyebrow eyebrow-light">Kenapa wajib Gmail?</span>
             <h2 id="aside-title">Akun Gmail terverifikasi, maksimal 2 subdomain</h2>
             <ul>
               <li>
@@ -2512,7 +2427,7 @@ function AuthPage({
                 )}
               </div>
 
-              <button type="submit" className="btn btn-green btn-block" disabled={busy}>
+              <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
                 {status.kind === "busy" ? (
                   <>
                     <span className="spinner" aria-hidden="true" />
@@ -2583,7 +2498,7 @@ function DashboardPage({ user, onLogout }: { user: AppUser | null; onLogout: () 
         text="Dashboard menampilkan subdomain milikmu dan statusnya."
         action={
           <div className="claim-actions">
-            <a className="btn btn-green" href="#/login">
+            <a className="btn btn-primary" href="#/login">
               Login
             </a>
             <a className="btn btn-ghost" href="#/register">
@@ -2604,7 +2519,6 @@ function DashboardPage({ user, onLogout }: { user: AppUser | null; onLogout: () 
       <div className="wrap">
         <div className="dash-head">
           <div>
-            <span className="eyebrow">Dashboard</span>
             <h1>Halo, domain milikmu ada di sini</h1>
             <p className="auth-sub">
               Masuk sebagai <b>{user.email}</b>
@@ -2634,7 +2548,7 @@ function DashboardPage({ user, onLogout }: { user: AppUser | null; onLogout: () 
                 Cek nama yang kamu mau, lalu generate. Maksimal 2 subdomain per akun Gmail dan per
                 perangkat.
               </p>
-              <a className="btn btn-green" href="#cek">
+              <a className="btn btn-primary" href="#cek">
                 Cek &amp; generate subdomain
               </a>
             </div>
@@ -2762,7 +2676,7 @@ function AdminPage({ user }: { user: AppUser | null }) {
         title="Masuk dulu"
         text="Halaman ini khusus admin. Silakan masuk dengan akun admin."
         action={
-          <a className="btn btn-green" href="#/login">
+          <a className="btn btn-primary" href="#/login">
             Login
           </a>
         }
@@ -2795,7 +2709,6 @@ function AdminPage({ user }: { user: AppUser | null }) {
       <div className="wrap">
         <div className="dash-head">
           <div>
-            <span className="eyebrow">Admin</span>
             <h1>Dashboard Admin</h1>
             <p className="auth-sub">Ringkasan akun, percobaan, dan domain.</p>
           </div>
@@ -2974,9 +2887,9 @@ function LegalPage({
           <span aria-hidden="true">←</span> Kembali ke beranda
         </a>
         <article className="card legal">
-          <span className="eyebrow">{LEGAL_VERSION}</span>
           <h1>{title}</h1>
           <p className="legal-intro">{intro}</p>
+          <p className="tiny">{LEGAL_VERSION}</p>
           {sections.map((s) => (
             <section key={s.title} className="legal-section">
               <h2>{s.title}</h2>
