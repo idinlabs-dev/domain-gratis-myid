@@ -133,7 +133,7 @@ const STEPS: readonly { title: string; text: string }[] = [
   },
   {
     title: "Generate & langsung aktif",
-    text: "Tekan tombol kirim, subdomain kamu dibuat dan langsung aktif. Email klaim tetap tersedia sebagai cadangan bila generate gagal.",
+    text: "Tekan Generate domain, subdomain kamu langsung dibuat dan kamu menerima alamat beserta konfigurasi untuk menyambungkannya ke web kamu. Tidak perlu lapor atau kirim email ke admin.",
   },
 ];
 
@@ -214,7 +214,7 @@ const TERMS_SECTIONS: readonly LegalSection[] = [
     title: "4. Akun dan kewajiban pengguna",
     items: [
       "Mendaftar dan masuk menggunakan alamat Gmail milik sendiri agar kepemilikan subdomain dapat diverifikasi.",
-      "Memberikan data klaim yang benar, lengkap, dan dapat dihubungi.",
+      "Memberikan data generate yang benar, lengkap, dan dapat dihubungi.",
       "Menjaga keamanan akun dan kata sandi, serta bertanggung jawab atas aktivitas di akunnya.",
       "Memastikan alamat tujuan (target) benar-benar milik atau dikelola oleh pengguna.",
       "Segera menghubungi admin bila alamat tujuan berubah, atau bila web tidak lagi digunakan.",
@@ -236,7 +236,7 @@ const TERMS_SECTIONS: readonly LegalSection[] = [
   {
     title: "6. Hak admin untuk menolak dan mencabut",
     paragraphs: [
-      "Subdomain dibuat otomatis setelah lolos pemeriksaan sistem (nama, target, kuota akun dan perangkat). Admin berhak menolak klaim manual, menangguhkan, atau mencabut subdomain kapan saja, dengan atau tanpa pemberitahuan terlebih dahulu, bila ditemukan atau diduga ada pelanggaran, penyalahgunaan, atau risiko keamanan bagi pengunjung.",
+      "Subdomain dibuat otomatis setelah lolos pemeriksaan sistem (nama, target, kuota akun dan perangkat). Admin berhak menangguhkan atau mencabut subdomain kapan saja, dengan atau tanpa pemberitahuan terlebih dahulu, bila ditemukan atau diduga ada pelanggaran, penyalahgunaan, atau risiko keamanan bagi pengunjung.",
       "Subdomain yang dicabut tidak dapat dipulihkan dan tidak ada ganti rugi, karena layanan ini diberikan secara gratis.",
     ],
   },
@@ -271,8 +271,8 @@ const PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: ["Kami hanya mengumpulkan data yang dibutuhkan untuk menjalankan layanan ini:"],
     items: [
       "Data akun: alamat email Gmail, metode masuk (Google atau email dan kata sandi), waktu pendaftaran, dan waktu masuk terakhir.",
-      "Data klaim atau generate: nama subdomain, jenis hosting, alamat target, keperluan web, nama, dan kontak yang kamu isi.",
-      "Catatan percobaan: waktu, nama subdomain, target, dan hasil saat kamu menekan tombol kirim atau salin klaim, serta sidik perangkat (hash) untuk menegakkan kuota per perangkat.",
+      "Data generate: nama subdomain, jenis hosting, alamat target, keperluan web, nama, dan kontak yang kamu isi.",
+      "Catatan percobaan: waktu, nama subdomain, target, dan hasil saat kamu menekan tombol Generate domain, serta sidik perangkat (hash) untuk menegakkan kuota per perangkat.",
       "Data teknis seperlunya, misalnya status DNS dari pengecekan nama.",
     ],
   },
@@ -280,10 +280,10 @@ const PRIVACY_SECTIONS: readonly LegalSection[] = [
     title: "2. Tujuan penggunaan data",
     items: [
       "Memverifikasi kepemilikan subdomain melalui akun Gmail.",
-      "Memproses generate/klaim, mengaktifkan, memperpanjang, atau mencabut subdomain.",
+      "Memproses generate, mengaktifkan, memperpanjang, atau mencabut subdomain.",
       "Menegakkan kuota maksimal 2 subdomain per akun Gmail dan per perangkat, termasuk ikatan satu perangkat pada satu akun pertama, serta mencegah penyalahgunaan atau penipuan.",
       "Menghitung statistik agregat, seperti jumlah akun yang mencoba layanan ini, untuk mengevaluasi layanan.",
-      "Menghubungi kamu terkait klaim.",
+      "Menghubungi kamu terkait subdomain kamu bila diperlukan.",
     ],
   },
   {
@@ -295,9 +295,9 @@ const PRIVACY_SECTIONS: readonly LegalSection[] = [
   {
     title: "4. Penyimpanan dan penyedia layanan",
     paragraphs: [
-      "Data akun dan klaim disimpan pada Firebase Authentication dan Cloud Firestore dari Google. Pengelolaan DNS dilakukan pada penyedia DNS dan hosting domain induk.",
+      "Data akun dan subdomain disimpan pada Firebase Authentication dan Cloud Firestore dari Google. Pengelolaan DNS dilakukan pada penyedia DNS dan hosting domain induk.",
       `Perlu diketahui: catatan DNS subdomain bersifat publik. Alamat ${"namaanda"}.${ROOT_DOMAIN} dan alamat targetnya dapat dilihat siapa pun yang melakukan pencarian DNS.`,
-      `Saat kamu mengecek nama, nama subdomain dikirim ke layanan Google Public DNS (dns.google). Saat memilih kirim lewat email, pesan dikirim melalui aplikasi email milikmu ke ${CLAIM_EMAIL} dan tunduk pada kebijakan penyedia emailmu.`,
+      `Saat kamu mengecek nama, nama subdomain dikirim ke layanan Google Public DNS (dns.google).`,
     ],
   },
   {
@@ -313,7 +313,7 @@ const PRIVACY_SECTIONS: readonly LegalSection[] = [
       "Meminta salinan data yang kami simpan tentang kamu.",
       "Meminta perbaikan data yang keliru.",
       `Meminta penghapusan data dan akun dengan mengirim email ke ${CLAIM_EMAIL} dari alamat Gmail yang terdaftar.`,
-      "Menarik persetujuan kapan saja. Perlu diketahui, penghapusan data klaim berarti subdomain terkait dapat dilepas.",
+      "Menarik persetujuan kapan saja. Perlu diketahui, penghapusan data subdomain berarti subdomain terkait dapat dilepas.",
     ],
   },
   {
@@ -375,7 +375,6 @@ type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 type AuthProvider = "google" | "password";
 type DomainStatus = "menunggu" | "aktif" | "dicabut" | "ditolak";
-type AttemptKind = "email" | "salin";
 
 interface AppUser {
   uid: string;
@@ -539,38 +538,17 @@ async function isNameTaken(name: string, signal: AbortSignal): Promise<boolean> 
   return hasAnswer(cname) || hasAnswer(a);
 }
 
-function buildClaimText(form: ClaimForm): string {
-  const hosting = HOSTING_OPTIONS.find((h) => h.value === form.hosting);
-  const target = form.target.trim() || "(belum ada)";
-  return [
-    "Halo Admin idincoeg.my.id,",
-    "",
-    "Saya ingin mengklaim subdomain gratis berikut.",
-    "",
-    `Subdomain  : ${form.name}.${ROOT_DOMAIN}`,
-    `Web di mana: ${hosting ? hosting.label : form.hosting}`,
-    `Alamat target: ${target}`,
-    `Keperluan  : ${form.purpose.trim()}`,
-    `Nama       : ${form.fullName.trim()}`,
-    `Kontak     : ${form.contact.trim()}`,
-    "",
-    "Persetujuan: Ya, saya paham ini subdomain (bukan domain .my.id milik sendiri), masa aktif 1 tahun, maksimal 2 subdomain per akun Gmail dan per perangkat (1 perangkat terikat 1 akun pertama), dan bisa dicabut bila melanggar aturan.",
-    "",
-    "Terima kasih.",
-  ].join("\n");
-}
-
 function validateForm(form: ClaimForm): FormErrors {
   const errors: FormErrors = {};
   const nameError = validateName(form.name);
   if (nameError) errors.name = nameError;
   else if (isReserved(form.name))
-    errors.name = "Nama ini dilindungi dan tidak bisa diklaim. Pilih nama lain.";
+    errors.name = "Nama ini dilindungi dan tidak bisa dipakai. Pilih nama lain.";
 
   const hosting = HOSTING_OPTIONS.find((h) => h.value === form.hosting);
   if (!hosting) errors.hosting = "Pilih salah satu dulu.";
   else if (hosting.required && form.target.trim().length < 3)
-    errors.target = "Isi alamat target supaya admin tahu mau diarahkan ke mana.";
+    errors.target = "Isi alamat target web kamu supaya subdomain bisa diarahkan ke sana.";
 
   if (form.purpose.trim().length < 10)
     errors.purpose = "Ceritakan singkat keperluan web kamu (minimal 10 karakter).";
@@ -814,13 +792,12 @@ const dataApi = {
     }
   },
 
-  /** Generate domain asli lewat backend. Tombol email/salin sama-sama
-   *  menjalankan generate; mailto/salin di UI hanya cadangan catatannya.
+  /** Generate domain langsung lewat backend: satu tombol, domain dibuat
+   *  dan user menerima alamat + konfigurasi. Tanpa lapor/email ke admin.
    *  Kuota 2/akun + 2/device dan ikatan device ditegakkan backend. */
   async submitClaim(
     user: AppUser,
     form: ClaimForm,
-    kind: AttemptKind,
   ): Promise<Result<DomainRecord>> {
     if (!firebaseConfigured) return failure(FIREBASE_OFF_MESSAGE);
     const fb = currentFbUser;
@@ -862,13 +839,13 @@ const dataApi = {
       };
       if (!res.ok || !data.fqdn) {
         const message = data.error || `Generate gagal (HTTP ${res.status}). Coba lagi ya.`;
-        await recordAttempt(fb, form.name, target, "failed", `${kind}: ${message}`);
+        await recordAttempt(fb, form.name, target, "failed", message);
         return failure(message);
       }
       const fqdn = data.fqdn;
       const finalTarget = data.target || target;
       await recordDomain(fb, fqdn, finalTarget, hash);
-      await recordAttempt(fb, form.name, finalTarget, "success", kind);
+      await recordAttempt(fb, form.name, finalTarget, "success", "generate");
       const now = new Date().toISOString();
       return {
         ok: true,
@@ -892,7 +869,7 @@ const dataApi = {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Generate gagal. Periksa koneksi, lalu coba lagi.";
-      await recordAttempt(fb, form.name, target, "failed", `${kind}: ${message}`);
+      await recordAttempt(fb, form.name, target, "failed", message);
       return failure(message);
     }
   },
@@ -1285,10 +1262,11 @@ function HomePage({
   const abortRef = useRef<AbortController | null>(null);
   const checkRunRef = useRef(0);
 
-  /* Form klaim */
+  /* Form generate */
   const [form, setForm] = useState<ClaimForm>(initialDraft.current?.form ?? DEFAULT_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [copied, setCopied] = useState(false);
+  const [generated, setGenerated] = useState<DomainRecord | null>(null);
+  const [copiedWhat, setCopiedWhat] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; tone: "ok" | "bad" } | null>(null);
   const [autoFilled, setAutoFilled] = useState(false);
@@ -1395,7 +1373,6 @@ function HomePage({
     window.clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => {
       setNotice(null);
-      setCopied(false);
     }, 5000);
   };
 
@@ -1411,8 +1388,15 @@ function HomePage({
     return true;
   };
 
-  /** Satu pintu untuk tombol "Kirim lewat email" dan "Salin teks klaim". */
-  const handleGenerate = async (kind: AttemptKind) => {
+  const copyValue = async (what: string, value: string) => {
+    const ok = await copyToClipboard(value);
+    setCopiedWhat(ok ? what : null);
+    if (!ok) showNotice("Gagal menyalin otomatis. Salin manual ya.", "bad");
+  };
+
+  /** Satu tombol: generate langsung, tanpa lapor/email ke admin.
+   *  Hasilnya panel menetap berisi alamat + konfigurasi sambungan. */
+  const handleGenerate = async () => {
     if (busy) return;
     if (!user) {
       saveDraft({ checkInput, form });
@@ -1422,43 +1406,26 @@ function HomePage({
     if (!validateOrFocus()) return;
 
     setBusy(true);
-    const result = await dataApi.submitClaim(user, form, kind);
+    const result = await dataApi.submitClaim(user, form);
     setBusy(false);
     if (!result.ok) {
       showNotice(result.error, "bad");
       return;
     }
     setMyDomainCount((c) => (c === null ? c : c + 1));
-    const activeNote = `Subdomain ${result.value.subdomain}.${ROOT_DOMAIN} aktif!`;
-    const tokenNote = result.value.ownerToken
-      ? ` Token pemilik (simpan, hanya tampil sekali): ${result.value.ownerToken}`
-      : "";
-    const warningNote = result.value.warning ? ` ${result.value.warning}` : "";
-
-    const text = buildClaimText(form);
-    if (kind === "email") {
-      const subject = `Klaim domain gratis: ${form.name}.${ROOT_DOMAIN}`;
-      const href = `mailto:${CLAIM_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-      showNotice(
-        `${activeNote}${warningNote}${tokenNote} Membuka email cadangan untuk admin…`,
-        "ok",
-      );
-      window.location.href = href;
-    } else {
-      const copiedOk = await copyToClipboard(text);
-      setCopied(copiedOk);
-      showNotice(
-        copiedOk
-          ? `${activeNote}${warningNote}${tokenNote} Teks klaim tersalin sebagai cadangan.`
-          : `${activeNote}${warningNote}${tokenNote} Gagal menyalin teks cadangan otomatis.`,
-        "ok",
-      );
-    }
+    setGenerated(result.value);
+    setCopiedWhat(null);
+    showNotice(`Domain ${result.value.subdomain}.${ROOT_DOMAIN} jadi! Konfigurasinya di bawah.`, "ok");
+    window.setTimeout(() => {
+      document
+        .getElementById("hasil-generate")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   };
 
   const onSend = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void handleGenerate("email");
+    void handleGenerate();
   };
 
   const goToForm = () => {
@@ -1661,9 +1628,9 @@ function HomePage({
                     <p className="big-domain">
                       {check.name}.{ROOT_DOMAIN}
                     </p>
-                    <p>Nama sudah kami isikan ke form klaim di bawah.</p>
+                    <p>Nama sudah kami isikan ke form generate di bawah.</p>
                     <button type="button" className="btn btn-amber btn-small" onClick={goToForm}>
-                      {user ? "Lanjut klaim nama ini →" : "Lanjut ke form klaim →"}
+                      {user ? "Lanjut generate nama ini →" : "Lanjut ke form generate →"}
                     </button>
                   </div>
                 </div>
@@ -1777,17 +1744,18 @@ function HomePage({
         </div>
       </section>
 
-      {/* ---------- Form klaim ---------- */}
+      {/* ---------- Form generate ---------- */}
       <section className="section section-tint" id="klaim" aria-labelledby="klaim-title">
         <div className="wrap narrow">
           <div className="section-head">
             <span className="eyebrow">Langkah kedua</span>
-            <h2 id="klaim-title">Form klaim subdomain gratis</h2>
+            <h2 id="klaim-title">Generate subdomain gratis</h2>
             <p>
-              Isi data di bawah, lalu tekan kirim: subdomain kamu di-generate dan langsung aktif.
-              Email klaim yang terbuka sesudahnya hanya cadangan catatan untuk admin. Maksimal 2
-              subdomain per akun Gmail dan per perangkat; 1 perangkat terikat 1 akun pertama, ganti
-              email di perangkat yang sama ditolak.
+              Isi data di bawah, lalu tekan Generate domain: subdomain kamu langsung dibuat dan
+              kamu menerima alamat beserta konfigurasi untuk menyambungkannya ke web kamu. Tidak
+              perlu lapor atau kirim email ke admin. Maksimal 2 subdomain per akun Gmail dan per
+              perangkat; 1 perangkat terikat 1 akun pertama, ganti email di perangkat yang sama
+              ditolak.
             </p>
           </div>
 
@@ -1798,7 +1766,7 @@ function HomePage({
                   🔒
                 </span>
                 <div>
-                  <strong>Masuk dengan Gmail dulu untuk mengirim klaim.</strong>
+                  <strong>Masuk dengan Gmail dulu untuk generate domain.</strong>
                   <p>
                     Isian kamu tetap tersimpan sementara. Login memastikan kepemilikan subdomain
                     terverifikasi dan membantu kami membaca berapa akun yang mencoba layanan ini.
@@ -1955,14 +1923,6 @@ function HomePage({
                   "Masuk untuk generate"
                 )}
               </button>
-              <button
-                type="button"
-                className={`btn btn-ghost${copied ? " is-done" : ""}`}
-                onClick={() => void handleGenerate("salin")}
-                disabled={busy || quotaFull}
-              >
-                {copied ? "Tersalin ✓" : "Salin teks klaim"}
-              </button>
             </div>
 
             {user && myDomainCount !== null && (
@@ -1974,7 +1934,8 @@ function HomePage({
               </p>
             )}
             <p className="tiny">
-              Email cadangan ke: <b>{CLAIM_EMAIL}</b>. Data yang kamu isi diproses sesuai{" "}
+              Butuh bantuan? <b>{CLAIM_EMAIL}</b> hanya untuk bantuan dan pemasangan TXT
+              verifikasi Vercel. Data yang kamu isi diproses sesuai{" "}
               <a href="#/privasi">Kebijakan Privasi</a>.
             </p>
 
@@ -1986,6 +1947,127 @@ function HomePage({
               {notice?.text}
             </div>
           </form>
+
+          {generated && (
+            <article className="card result-panel" id="hasil-generate" aria-live="polite">
+              <span className="badge">
+                <span className="badge-dot" aria-hidden="true" />
+                BERHASIL
+              </span>
+              <h3>Domain kamu jadi! 🎉</h3>
+              <p className="result-url">
+                https://{generated.subdomain}.{ROOT_DOMAIN}
+              </p>
+              <div className="result-actions">
+                <button
+                  type="button"
+                  className={`btn btn-ghost btn-small${copiedWhat === "alamat" ? " is-done" : ""}`}
+                  onClick={() =>
+                    void copyValue("alamat", `https://${generated.subdomain}.${ROOT_DOMAIN}`)
+                  }
+                >
+                  {copiedWhat === "alamat" ? "Alamat tersalin ✓" : "Salin alamat"}
+                </button>
+                <a
+                  className="btn btn-green btn-small"
+                  href={`https://${generated.subdomain}.${ROOT_DOMAIN}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Buka alamat
+                </a>
+              </div>
+
+              <h4>Konfigurasi yang sudah terpasang</h4>
+              <div className="result-config">
+                <code>
+                  CNAME {generated.subdomain} -&gt; {generated.target}
+                </code>
+                <button
+                  type="button"
+                  className={`btn btn-ghost btn-small${copiedWhat === "cname" ? " is-done" : ""}`}
+                  onClick={() =>
+                    void copyValue("cname", `CNAME ${generated.subdomain} -> ${generated.target}`)
+                  }
+                >
+                  {copiedWhat === "cname" ? "Tersalin ✓" : "Salin"}
+                </button>
+              </div>
+              <p className="tiny">
+                DNS sudah dibuat untukmu, kamu tidak perlu memasang record apa pun. Penyebaran DNS
+                bisa butuh beberapa menit sebelum alamatnya bisa dibuka di semua jaringan.
+              </p>
+
+              <h4>Langkah menyambungkan ke web kamu</h4>
+              {generated.hosting === "vercel" ? (
+                <ol className="result-steps">
+                  <li>Buka project kamu di Vercel, masuk ke Settings &gt; Domains.</li>
+                  <li>
+                    Klik Add, isi <b>{generated.subdomain}.{ROOT_DOMAIN}</b>, lalu simpan.
+                  </li>
+                  <li>
+                    Bila Vercel meminta TXT verifikasi <b>_vercel</b>, kirim nilai TXT-nya ke{" "}
+                    <b>{CLAIM_EMAIL}</b> untuk dipasang admin — ini satu-satunya hal yang masih
+                    butuh admin.
+                  </li>
+                  <li>Tunggu statusnya Valid, lalu alamat di atas bisa dibuka.</li>
+                </ol>
+              ) : generated.hosting === "netlify" ? (
+                <ol className="result-steps">
+                  <li>Buka situs kamu di Netlify, masuk ke Site settings &gt; Domain management.</li>
+                  <li>
+                    Klik Add custom domain, isi <b>{generated.subdomain}.{ROOT_DOMAIN}</b>.
+                  </li>
+                  <li>Tunggu HTTPS aktif, lalu alamat di atas bisa dibuka.</li>
+                </ol>
+              ) : generated.hosting === "github-pages" ? (
+                <ol className="result-steps">
+                  <li>Buka repo kamu di GitHub, masuk ke Settings &gt; Pages.</li>
+                  <li>
+                    Di Custom domain isi <b>{generated.subdomain}.{ROOT_DOMAIN}</b>, lalu simpan.
+                  </li>
+                  <li>Centang Enforce HTTPS setelah tersedia, lalu alamat di atas bisa dibuka.</li>
+                </ol>
+              ) : (
+                <ol className="result-steps">
+                  <li>
+                    Alamat kamu sudah diarahkan ke <b>{generated.target}</b>.
+                  </li>
+                  <li>
+                    Tambahkan <b>{generated.subdomain}.{ROOT_DOMAIN}</b> sebagai custom domain di
+                    dashboard hosting kamu.
+                  </li>
+                  <li>Tunggu statusnya aktif, lalu alamat di atas bisa dibuka.</li>
+                </ol>
+              )}
+
+              {generated.warning && (
+                <p className="result-warning" role="note">
+                  {generated.warning}
+                </p>
+              )}
+
+              {generated.ownerToken && (
+                <>
+                  <h4>Token pemilik</h4>
+                  <p className="tiny">
+                    Simpan token ini baik-baik, hanya ditampilkan sekali dan dipakai untuk
+                    membuktikan kepemilikan domain kamu.
+                  </p>
+                  <div className="result-config">
+                    <code>{generated.ownerToken}</code>
+                    <button
+                      type="button"
+                      className={`btn btn-ghost btn-small${copiedWhat === "token" ? " is-done" : ""}`}
+                      onClick={() => void copyValue("token", generated.ownerToken ?? "")}
+                    >
+                      {copiedWhat === "token" ? "Tersalin ✓" : "Salin token"}
+                    </button>
+                  </div>
+                </>
+              )}
+            </article>
+          )}
         </div>
       </section>
 
@@ -2085,8 +2167,7 @@ function HomePage({
               </p>
               <p>
                 {OWNER_NAME} bertanggung jawab atas pengelolaan domain induk {ROOT_DOMAIN}, kebijakan
-                layanan, dan keputusan akhir atas setiap klaim subdomain. Operasional harian dan
-                pemeriksaan klaim dibantu oleh Muse.
+                layanan, dan keputusan akhir atas setiap subdomain. Operasional harian dibantu oleh Muse.
               </p>
               <ul className="about-points">
                 <li>Generate otomatis dengan kuota maksimal 2 subdomain per akun Gmail dan per perangkat.</li>
@@ -2107,7 +2188,7 @@ function HomePage({
           <div className="section-head center">
             <span className="eyebrow">Transparansi</span>
             <h2 id="legal-title">Syarat, ketentuan, dan privasi</h2>
-            <p>Baca ketentuan lengkapnya sebelum mengklaim subdomain.</p>
+            <p>Baca ketentuan lengkapnya sebelum generate subdomain.</p>
           </div>
           <div className="legal-links">
             <a className="card legal-card" href="#/syarat">
@@ -2304,12 +2385,12 @@ function AuthPage({
             <h1 id="auth-title">{isRegister ? "Buat akun baru" : "Masuk ke akunmu"}</h1>
             <p className="auth-sub">
               {isRegister
-                ? "Daftar untuk mengklaim subdomain gratis dan memantau statusnya."
-                : "Masuk untuk melanjutkan klaim dan melihat domain milikmu."}
+                ? "Daftar untuk generate subdomain gratis dan memantau statusnya."
+                : "Masuk untuk generate domain dan melihat domain milikmu."}
             </p>
             {afterLoginHint && (
               <p className="auth-hint" role="note">
-                Kamu perlu masuk dulu sebelum mengirim klaim. Isian form tadi tetap tersimpan.
+                Kamu perlu masuk dulu sebelum generate domain. Isian form tadi tetap tersimpan.
               </p>
             )}
 
@@ -2554,7 +2635,7 @@ function DashboardPage({ user, onLogout }: { user: AppUser | null; onLogout: () 
                 perangkat.
               </p>
               <a className="btn btn-green" href="#cek">
-                Cek &amp; klaim subdomain
+                Cek &amp; generate subdomain
               </a>
             </div>
           )}
@@ -2594,7 +2675,7 @@ function DashboardPage({ user, onLogout }: { user: AppUser | null; onLogout: () 
                   </dl>
                   {d.status === "menunggu" && (
                     <p className="tiny">
-                      Klaim ini menunggu tindak lanjut admin. Hubungi {CLAIM_EMAIL} bila perlu.
+                      Domain ini belum aktif. Hubungi {CLAIM_EMAIL} untuk bantuan bila perlu.
                     </p>
                   )}
                   {d.status === "aktif" && (
@@ -2982,7 +3063,7 @@ export default function App() {
       content = (
         <LegalPage
           title="Syarat & Ketentuan"
-          intro={`Dengan mendaftar atau mengklaim subdomain di ${ROOT_DOMAIN}, kamu menyetujui ketentuan berikut. Harap dibaca dengan saksama.`}
+          intro={`Dengan mendaftar atau generate subdomain di ${ROOT_DOMAIN}, kamu menyetujui ketentuan berikut. Harap dibaca dengan saksama.`}
           sections={TERMS_SECTIONS}
           other={{ href: "#/privasi", label: "Kebijakan Privasi" }}
         />

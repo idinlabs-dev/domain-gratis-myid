@@ -2163,3 +2163,49 @@ tbody tr:hover {
     height: 132px;
   }
 }
+
+/* Panel hasil generate: alamat + konfigurasi sambungan */
+.result-panel {
+  margin-top: 22px;
+  padding: 26px;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+.result-panel h3 { font-size: 1.6rem; }
+.result-panel h4 { margin: 10px 0 0; font-family: var(--font-head); }
+.result-url {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(1rem, 4.5vw, 1.35rem);
+  color: var(--leaf-dark);
+  overflow-wrap: anywhere;
+}
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.result-config {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--cream);
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.result-config code {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.result-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.result-warning {
+  background: var(--amber-light);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
