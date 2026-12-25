@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Gratis .my.id — Subdomain Gratis buat Web Kamu</title>
+<meta name="description" content="Dapatkan subdomain gratis namaanda.idincoeg.my.id untuk web Vercel, Netlify, GitHub Pages, atau redirect. Tanpa kartu kredit, aktivasi dibantu admin.">
+<style>
+:root{--bg:#f7f3e8;--ink:#1c2416;--muted:#5c6650;--green:#2f7d32;--lime:#b7e04a;
+--card:#fffdf6;--line:#ddd5bd;--amber:#e8930c;--red:#c0392b;--radius:18px;
+--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem}.logo span{color:var(--green)}
+.badge{font-family:var(--mono);font-size:.78rem;background:var(--lime);border-radius:999px;padding:6px 14px;font-weight:700}
+.hero{padding:44px 0 30px;text-align:center}
+h1{font-size:clamp(2.3rem,8vw,4.4rem);line-height:1.05;letter-spacing:-.02em}
+h1 .hl{color:var(--green);text-decoration:underline wavy var(--amber) 3px;text-underline-offset:8px}
+.lead{color:var(--muted);font-size:clamp(1.02rem,2.6vw,1.25rem);max-width:660px;margin:18px auto 0}
+.lead b{color:var(--ink)}
+.checker{margin:34px auto 0;max-width:680px;background:var(--card);border:2px solid var(--ink);
+border-radius:22px;padding:22px;box-shadow:6px 6px 0 var(--ink);text-align:left}
+.checker label{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.inputwrap{flex:1;min-width:240px;display:flex;align-items:center;border:2px solid var(--line);
+border-radius:14px;background:#fff;padding:0 14px}
+.inputwrap input{flex:1;border:0;outline:0;font-size:1.1rem;padding:14px 0;font-family:var(--mono);min-width:0;background:transparent}
+.inputwrap span{font-family:var(--mono);color:var(--muted);white-space:nowrap}
+.btn{background:var(--green);color:#fff;border:2px solid var(--ink);border-radius:14px;
+padding:13px 24px;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.secondary{background:#fff;color:var(--ink)}
+.result{margin-top:14px;font-family:var(--mono);font-size:.92rem;display:none;border-radius:12px;padding:12px 16px}
+.result.ok{display:block;background:#e8f6df;border:1px solid var(--green);color:#1e5c22}
+.result.bad{display:block;background:#fdecea;border:1px solid var(--red);color:#7c241a}
+.result.wait{display:block;background:#fff6e0;border:1px solid var(--amber);color:#7a5200}
+section{padding:48px 0 6px}
+h2{font-size:clamp(1.6rem,5vw,2.3rem);letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--muted);max-width:640px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card .num{font-family:var(--mono);font-weight:800;color:var(--amber);font-size:1.4rem}
+.card h3{margin:8px 0 6px;font-size:1.15rem}.card p{color:var(--muted);font-size:.96rem}
+.examples{display:flex;gap:10px;flex-wrap:wrap}
+.examples a{font-family:var(--mono);background:#fff;border:1px solid var(--line);border-radius:999px;
+padding:9px 18px;color:var(--green);text-decoration:none;font-weight:700}
+.examples a:hover{border-color:var(--green)}
+form{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:26px;box-shadow:6px 6px 0 var(--ink)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:700;font-size:.92rem}
+.field input,.field select,.field textarea{border:2px solid var(--line);border-radius:12px;
+padding:12px 14px;font-size:1rem;font-family:inherit;background:#fff;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--lime);border-color:var(--green)}
+.hint{color:var(--muted);font-size:.85rem}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:.94rem}
+.agree input{margin-top:5px;width:18px;height:18px}
+.formbtns{display:flex;gap:12px;flex-wrap:wrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.rules ul{list-style:none}.rules li{padding:7px 0 7px 28px;position:relative;color:var(--muted)}
+.rules li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}
+.rules li.no::before{content:"✕";color:var(--red)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:800;cursor:pointer}
+details p{color:var(--muted);margin-top:8px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:34px 0 40px;color:var(--muted);
+display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.92rem}
+footer code{font-family:var(--mono);color:var(--green)}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}.hero{padding:28px 0 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo">🌱 domain<span>gratis</span>.my.id</div>
+  <div class="badge">GRATIS · TANPA KARTU KREDIT</div>
+</nav>
+
+<header class="hero">
+  <h1>Domain gratis <span class="hl">.my.id</span><br>buat web kamu.</h1>
+  <p class="lead">Dapatkan alamat <b>namaanda.idincoeg.my.id</b> untuk web Vercel, Netlify,
+  GitHub Pages, toko online, portfolio, atau redirect — <b>gratis</b>, tanpa kartu kredit.
+  Aktivasi dibantu admin, termasuk verifikasi Vercel.</p>
+
+  <div class="checker">
+    <label for="nameInput">Cek nama yang kamu mau</label>
+    <div class="row">
+      <div class="inputwrap">
+        <input id="nameInput" type="text" placeholder="tokoanda" maxlength="30" autocomplete="off" spellcheck="false">
+        <span>.idincoeg.my.id</span>
+      </div>
+      <button class="btn" id="checkBtn" type="button">Cek nama</button>
+    </div>
+    <div class="result" id="checkResult" role="status"></div>
+  </div>
+</header>
+
+<section>
+  <h2>Sudah dipakai beneran</h2>
+  <p class="sub">Bukan contoh karangan — tiga alamat ini hidup di induk yang sama:</p>
+  <div class="examples">
+    <a href="https://seru.idincoeg.my.id" target="_blank" rel="noopener">seru.idincoeg.my.id ↗</a>
+    <a href="https://muse.idincoeg.my.id" target="_blank" rel="noopener">muse.idincoeg.my.id ↗</a>
+    <a href="https://gratis.idincoeg.my.id" target="_blank" rel="noopener">gratis.idincoeg.my.id ↗</a>
+  </div>
+</section>
+
+<section>
+  <h2>Cara kerjanya</h2>
+  <p class="sub">Tiga langkah, nggak pakai ribet.</p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>Cek &amp; pilih nama</h3>
+      <p>Cek ketersediaan nama di atas. Nama yang sudah dipakai atau dilarang tidak bisa diklaim.</p></div>
+    <div class="card"><div class="num">2</div><h3>Kirim klaim</h3>
+      <p>Isi form di bawah: nama, tujuan web kamu (Vercel/Netlify/dll), dan kontak yang bisa dihubungi.</p></div>
+    <div class="card"><div class="num">3</div><h3>Aktif, tinggal pakai</h3>
+      <p>Admin memasang DNS-nya dan membantu verifikasi (termasuk TXT Vercel). Kamu dikabari lewat kontakmu.</p></div>
+  </div>
+</section>
+
+<section id="klaim">
+  <h2>Klaim domain gratis</h2>
+  <p class="sub">Form ini membuka aplikasi email kamu dengan isi yang sudah terisi ke
+  <b>klaim@idincoeg.my.id</b>. Tinggal kirim. Aktivasi manual oleh admin — bukan otomatis —
+  supaya tidak dipakai buat penipuan.</p>
+  <form id="claimForm">
+    <div class="fgrid">
+      <div class="field">
+        <label for="fName">Nama subdomain *</label>
+        <input id="fName" required maxlength="30" placeholder="tokoanda" autocomplete="off" spellcheck="false">
+        <span class="hint">Hasilnya: <b id="preview">tokoanda.idincoeg.my.id</b></span>
+      </div>
+      <div class="field">
+        <label for="fType">Web kamu di mana? *</label>
+        <select id="fType" required>
+          <option value="Vercel">Vercel</option>
+          <option value="Netlify">Netlify</option>
+          <option value="GitHub Pages">GitHub Pages</option>
+          <option value="Redirect ke URL lain">Redirect ke URL lain</option>
+          <option value="Server / IP sendiri">Server / IP sendiri</option>
+          <option value="Belum tahu, minta dibantu">Belum tahu, minta dibantu</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="fTarget">Alamat web / target kamu sekarang *</label>
+        <input id="fTarget" required placeholder="contoh: tokoanda.vercel.app atau https://link-toko-kamu">
+      </div>
+      <div class="field full">
+        <label for="fUse">Buat keperluan apa? *</label>
+        <textarea id="fUse" required rows="2" placeholder="contoh: toko online baju anak, portfolio fotografer, web komunitas…"></textarea>
+      </div>
+      <div class="field">
+        <label for="fContact">Kontak kamu (email / WhatsApp) *</label>
+        <input id="fContact" required placeholder="email atau nomor WA aktif">
+      </div>
+      <div class="field">
+        <label for="fWho">Nama kamu</label>
+        <input id="fWho" placeholder="nama panggilan saja cukup">
+      </div>
+    </div>
+    <label class="agree">
+      <input type="checkbox" id="fAgree" required>
+      <span>Saya paham ini <b>subdomain gratis</b> di bawah idincoeg.my.id (bukan domain .my.id milik saya sendiri),
+      masa aktif 1 tahun dan bisa diperpanjang gratis, dan alamat saya bisa dicabut bila dipakai untuk
+      penipuan, judi, spam, atau melanggar hukum.</span>
+    </label>
+    <div class="formbtns">
+      <button class="btn" type="submit">Kirim klaim via email</button>
+      <button class="btn secondary" type="button" id="copyClaim">Salin isi klaim</button>
+    </div>
+    <div class="result" id="formResult" role="status"></div>
+  </form>
+</section>
+
+<section>
+  <h2>Aturan mainnya</h2>
+  <p class="sub">Gratis, tapi dijaga supaya tetap hidup dan aman buat semua.</p>
+  <div class="rules">
+    <div class="card"><h3>Boleh ✅</h3><ul>
+      <li>Toko online, UMKM, jasa, portfolio</li>
+      <li>Web komunitas, sekolah, acara</li>
+      <li>Blog, landing page, link bio</li>
+      <li>Project belajar &amp; eksperimen</li>
+      <li>1 orang 1 subdomain</li>
+    </ul></div>
+    <div class="card"><h3>Dilarang 🚫</h3><ul>
+      <li class="no">Phishing / menyamar jadi bank, e-wallet, pemerintah</li>
+      <li class="no">Judi online, pinjaman ilegal, spam</li>
+      <li class="no">Nama sensitif: login, wallet, verify, bank, dll</li>
+      <li class="no">Menjual lagi subdomain gratis ini</li>
+      <li class="no">Konten melanggar hukum Indonesia</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Sering ditanyakan</h2>
+  <details><summary>Ini beneran gratis?</summary>
+    <p>Iya. Subdomain di bawah idincoeg.my.id tidak dipungut biaya dan tanpa kartu kredit.
+    Yang kamu dapat alamat namaanda.idincoeg.my.id, bukan domain .my.id atas namamu sendiri —
+    itu beda, dan kami tidak mau menyesatkan.</p></details>
+  <details><summary>Berapa lama aktifnya?</summary>
+    <p>Masa aktif 1 tahun sejak diaktifkan dan bisa diperpanjang gratis dengan konfirmasi ke admin.
+    Selama induk idincoeg.my.id aktif dan alamatmu tidak melanggar aturan, alamatmu tetap hidup.</p></details>
+  <details><summary>Web saya di Vercel, bisa?</summary>
+    <p>Bisa, dan ini yang paling sering. Tambahkan alamatmu di Settings → Domains project Vercel kamu,
+    lalu admin memasang CNAME dan TXT verifikasinya dari sisi induk. Contoh hidupnya seru.idincoeg.my.id
+    dan muse.idincoeg.my.id.</p></details>
+  <details><summary>Kenapa aktivasi manual, tidak otomatis?</summary>
+    <p>Supaya tidak dipakai penipu. Setiap klaim dibaca admin dulu. Ini juga yang membuat layanan gratis
+    ini bisa tetap dipercaya.</p></details>
+  <details><summary>Siapa yang menjalankan ini?</summary>
+    <p>Idin Iskandar, S.Kom — pemilik induk idincoeg.my.id — dibantu Muse.
+    Berawal dari eksperimen subuh-subuh: “satu domain ternyata bisa jadi beberapa domain web”.</p></details>
+</section>
+
+<footer>
+  <div>🌱 <b>domaingratis.my.id</b> — subdomain gratis di bawah <code>idincoeg.my.id</code></div>
+  <div>Klaim &amp; pertanyaan: <code>klaim@idincoeg.my.id</code></div>
+</footer>
+</div>
+
+<script>
+var RESERVED=['www','mail','admin','login','signin','verify','wallet','password','recovery',
+'support','security','account','auth','bank','api','ftp','smtp','pop','imap','ns1','ns2',
+'klaim','gratis','muse','seru','tes','ah','root','cdn','static','assets','blog','shop','store'];
+function cleanName(v){return v.trim().toLowerCase().replace(/[^a-z0-9-]/g,'')}
+function validName(n){
+  if(n.length<3)return 'Nama minimal 3 huruf.';
+  if(n.length>30)return 'Nama maksimal 30 huruf.';
+  if(!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(n))return 'Nama hanya boleh huruf kecil, angka, dan tanda hubung di tengah.';
+  if(RESERVED.indexOf(n)>=0)return 'Nama "'+n+'" dilarang/dipakai admin. Coba nama lain.';
+  return '';
+}
+function showResult(el,cls,msg){el.className='result '+cls;el.textContent=msg}
+async function checkName(name){
+  var fqdn=name+'.idincoeg.my.id';
+  var r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(fqdn)+'&type=CNAME');
+  var j=await r.json();
+  if(j.Answer&&j.Answer.length)return false;
+  var r2=await fetch('https://dns.google/resolve?name='+encodeURIComponent(fqdn)+'&type=A');
+  var j2=await r2.json();
+  if(j2.Answer&&j2.Answer.length)return false;
+  return true;
+}
+var nameInput=document.getElementById('nameInput');
+var checkResult=document.getElementById('checkResult');
+document.getElementById('checkBtn').addEventListener('click',async function(){
+  var n=cleanName(nameInput.value);nameInput.value=n;
+  var err=validName(n);
+  if(err){showResult(checkResult,'bad','✕ '+err);return}
+  showResult(checkResult,'wait','Mengecek '+n+'.idincoeg.my.id …');
+  try{
+    var free=await checkName(n);
+    if(free){
+      showResult(checkResult,'ok','✓ '+n+'.idincoeg.my.id tersedia! Isi form klaim di bawah ya.');
+      document.getElementById('fName').value=n;updatePreview();
+      document.getElementById('klaim').scrollIntoView({behavior:'smooth'});
+    }else{
+      showResult(checkResult,'bad','✕ '+n+'.idincoeg.my.id sudah dipakai. Coba nama lain.');
+    }
+  }catch(e){
+    showResult(checkResult,'bad','Gagal mengecek (jaringan). Coba lagi sebentar lagi.');
+  }
+});
+nameInput.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('checkBtn').click()});
+var fName=document.getElementById('fName');
+function updatePreview(){
+  var n=cleanName(fName.value)||'tokoanda';
+  document.getElementById('preview').textContent=n+'.idincoeg.my.id';
+}
+fName.addEventListener('input',updatePreview);
+function claimText(){
+  var n=cleanName(fName.value);
+  return 'KLAIM DOMAIN GRATIS\n'+
+  'Subdomain: '+n+'.idincoeg.my.id\n'+
+  'Web di: '+document.getElementById('fType').value+'\n'+
+  'Target sekarang: '+document.getElementById('fTarget').value.trim()+'\n'+
+  'Keperluan: '+document.getElementById('fUse').value.trim()+'\n'+
+  'Kontak: '+document.getElementById('fContact').value.trim()+'\n'+
+  'Nama: '+(document.getElementById('fWho').value.trim()||'-')+'\n'+
+  'Saya setuju aturan layanan (subdomain gratis, 1 tahun, bisa dicabut bila melanggar).';
+}
+function validateForm(){
+  var n=cleanName(fName.value);fName.value=n;
+  var err=validName(n);
+  var fr=document.getElementById('formResult');
+  if(err){showResult(fr,'bad','✕ '+err);return false}
+  if(!document.getElementById('fAgree').checked){
+    showResult(fr,'bad','Centang persetujuan aturan dulu ya.');return false}
+  return true;
+}
+document.getElementById('claimForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!validateForm())return;
+  var n=cleanName(fName.value);
+  var subject='Klaim domain gratis: '+n+'.idincoeg.my.id';
+  window.location.href='mailto:klaim@idincoeg.my.id?subject='+encodeURIComponent(subject)+
+    '&body='+encodeURIComponent(claimText());
+  showResult(document.getElementById('formResult'),'ok',
+    'Aplikasi email kamu dibuka — tinggal tekan Kirim. Admin akan mengabari lewat kontakmu.');
+});
+document.getElementById('copyClaim').addEventListener('click',function(){
+  if(!validateForm())return;
+  var fr=document.getElementById('formResult');
+  function done(){showResult(fr,'ok','Isi klaim tersalin. Kirim ke klaim@idincoeg.my.id lewat email apa pun.')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(claimText()).then(done).catch(done);
+  }else{
+    var t=document.createElement('textarea');t.value=claimText();
+    document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(t);done();
+  }
+});
+</script>
+</body>
+</html>
