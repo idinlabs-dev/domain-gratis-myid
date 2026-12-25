@@ -1,0 +1,46 @@
+rules_version = '2';
+// Domain Gratis .my.id — usage data rules.
+// Admin: idinkeren01@gmail.com (owner).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email.matches('.*@(gmail[.]com|googlemail[.]com)$');
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'idinkeren01@gmail.com';
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /attempts/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /devices/{hash} {
+      // Counter only (no personal data): readable/writable by signed-in
+      // Gmail users so the backend quota check can count per device.
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.count == 1;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 2;
+      allow delete: if isAdmin();
+    }
+    match /domains/{fqdn} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+  }
+}
