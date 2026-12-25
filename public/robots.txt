@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://domaingratis.idincoeg.my.id/sitemap.xml
