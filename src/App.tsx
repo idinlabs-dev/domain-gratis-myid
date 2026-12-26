@@ -2109,7 +2109,8 @@ function HomePage({
                 <li>Data pengguna tidak dijual dan hanya dipakai untuk menjalankan layanan.</li>
               </ul>
               <p className="tiny">
-                Hubungi: <a href={`mailto:${CLAIM_EMAIL}`}>{CLAIM_EMAIL}</a>
+                Hubungi:{" "}
+                <a href="mailto:idiniskandar.tech@gmail.com">idiniskandar.tech@gmail.com</a>
               </p>
             </div>
           </article>
